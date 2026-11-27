@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testes de API REST – Casa Inteligente</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+:root {
+  --dark: #0F1E26;
+  --dark-2: #18323D;
+  --light: #F2F5F3;
+  --panel: #E2EAE7;
+  --teal: #1F9E89;
+  --teal-ink: #127060;
+  --teal-soft: #7FD6C4;
+  --orange: #B85A16;
+  --orange-soft: #F2B279;
+  --muted: #46565E;
+  --muted-on-dark: #B7CCC8;
+  --code-text: #DCE7E4;
+  --code-comment: #86A09A;
+}
+
+section {
+  box-sizing: border-box;
+  padding: 128px;
+  background: var(--light);
+  color: var(--dark);
+  font-family: 'Inter', Arial, sans-serif;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+section.dark { background: var(--dark); color: var(--light); }
+section.accent { background: var(--teal-soft); color: var(--dark); }
+section.spread { justify-content: space-between; }
+section.center { justify-content: center; }
+
+h1 { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 112px; font-weight: 700; line-height: 1.05; letter-spacing: -2px; margin: 0; }
+h2 { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 64px; font-weight: 700; line-height: 1.1; margin: 0; }
+h3 { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 40px; font-weight: 600; line-height: 1.2; margin: 0; }
+p { font-size: 30px; line-height: 1.45; margin: 0; }
+ul { font-size: 30px; line-height: 1.45; margin: 0; padding-left: 40px; }
+li { margin-bottom: 16px; }
+
+.head { display: flex; flex-direction: column; gap: 16px; }
+.eyebrow { font-size: 24px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--teal-ink); }
+section.dark .eyebrow { color: var(--teal-soft); }
+section.accent .eyebrow { color: var(--dark); }
+.lead { font-size: 32px; color: var(--muted); max-width: 1400px; }
+section.dark .lead { color: var(--muted-on-dark); }
+section.accent .lead { color: var(--dark); }
+.title-xl { max-width: 1500px; }
+
+/* code boxes */
+.code { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 26px; line-height: 1.55; background: var(--dark); color: var(--code-text); padding: 40px 48px; border-radius: 16px; }
+section.dark .code { background: var(--dark-2); }
+.code-sm { font-size: 24px; }
+.k { color: var(--teal-soft); }
+.s { color: var(--orange-soft); }
+.c { color: var(--code-comment); }
+.code-label { font-size: 24px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+
+/* cover */
+.cover-foot { display: flex; flex-direction: column; gap: 12px; }
+.members { font-size: 26px; color: var(--muted-on-dark); max-width: 1500px; }
+.meta { font-size: 24px; color: var(--teal-soft); }
+.pill-mono { align-self: flex-start; font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 30px; background: var(--dark-2); color: var(--teal-soft); padding: 16px 32px; border-radius: 48px; }
+
+/* flow diagram */
+.flow { display: flex; align-items: center; gap: 32px; }
+.node { box-sizing: border-box; width: 460px; background: var(--dark); color: var(--light); border-radius: 16px; padding: 36px 40px; display: flex; flex-direction: column; gap: 8px; }
+.node-text { font-size: 26px; color: var(--muted-on-dark); }
+.link { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.link-go { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 26px; color: var(--teal-ink); }
+.link-back { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 26px; color: var(--orange); }
+.wire-go { width: 520px; height: 0; color: var(--teal); border-width: 4px; }
+.wire-back { width: 520px; height: 0; color: var(--orange); border-width: 4px; }
+
+/* method chips */
+.row4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 24px; }
+.method { background: var(--panel); border-radius: 16px; padding: 28px 32px; display: flex; flex-direction: column; gap: 8px; }
+.method-name { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 36px; font-weight: 700; color: var(--teal-ink); }
+.method-text { font-size: 28px; color: var(--muted); }
+
+/* pyramid */
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+.pyr { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.lvl { box-sizing: border-box; border-radius: 12px; padding: 28px 24px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.lvl-top { width: 340px; background: var(--panel); }
+.lvl-mid { width: 560px; background: var(--teal); }
+.lvl-base { width: 780px; background: var(--panel); }
+.lvl-name { font-size: 32px; font-weight: 600; text-align: center; }
+.lvl-note { font-size: 24px; text-align: center; color: var(--muted); }
+.lvl-note-mid { font-size: 24px; text-align: center; color: var(--dark); }
+.side { display: flex; flex-direction: column; gap: 24px; }
+
+/* status cards */
+.row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 32px; }
+.status { background: var(--panel); border-radius: 16px; padding: 40px; display: flex; flex-direction: column; gap: 16px; }
+.status-ok { border-top: 12px solid var(--teal); }
+.status-warn { border-top: 12px solid var(--orange); }
+.status-err { border-top: 12px solid var(--dark); }
+.big-num { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 96px; font-weight: 700; line-height: 1; }
+.num-ok { color: var(--teal-ink); }
+.num-warn { color: var(--orange); }
+.num-err { color: var(--dark); }
+.status-line { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 26px; color: var(--muted); }
+
+/* test anatomy */
+.split { display: grid; grid-template-columns: 1.25fr 1fr; gap: 64px; align-items: center; }
+.checks { display: flex; flex-direction: column; gap: 28px; }
+.check { display: flex; flex-direction: column; gap: 6px; padding-left: 28px; border-left: 6px solid var(--teal); }
+.check-text { font-size: 28px; color: var(--muted); }
+
+/* contract */
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+.stack { display: flex; flex-direction: column; gap: 16px; }
+.warn-note { align-self: flex-start; font-size: 28px; background: var(--dark); color: var(--light); padding: 20px 32px; border-radius: 12px; }
+.warn-em { color: var(--orange-soft); font-weight: 600; }
+
+/* tables */
+.tbl { width: 100%; font-family: 'Inter', Arial, sans-serif; font-size: 28px; color: var(--dark); }
+.choice { align-self: flex-start; font-size: 30px; font-weight: 600; background: var(--teal); color: var(--dark); padding: 18px 36px; border-radius: 48px; }
+
+/* statement slides */
+.huge { font-size: 160px; letter-spacing: -4px; }
+
+
+/* ===== Visualizador ===== */
+html, body { margin: 0; height: 100%; background: #0B151B; overflow: hidden; }
+#stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center center; }
+#stage > section { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+#stage > section:not(.active) { display: none !important; }
+section > aside { display: none; }
+x-connector { display: block; position: relative; height: 0; border-top-style: solid; border-top-color: currentColor; }
+x-connector::after { content: ""; position: absolute; right: -2px; top: -13px; border-left: 22px solid currentColor; border-top: 11px solid transparent; border-bottom: 11px solid transparent; }
+x-connector[from="tr"]::after { right: auto; left: -2px; border-left: none; border-right: 22px solid currentColor; }
+#hud { position: fixed; right: 16px; bottom: 12px; font: 14px Inter, Arial, sans-serif; color: #B7CCC8; opacity: .7; }
+#notes { position: fixed; left: 0; right: 0; bottom: 0; max-height: 35%; overflow: auto; box-sizing: border-box; padding: 16px 24px 40px; background: rgba(11,21,27,.95); color: #F2F5F3; font: 20px/1.5 Inter, Arial, sans-serif; display: none; }
+#notes.show { display: block; }
+</style>
+</head>
+<body>
+<div id="stage">
+<section id="cover" class="dark spread">
+<div class="head">
+<p class="eyebrow">Qualidade e Teste de Software · Aula invertida</p>
+<h1 class="title-xl">Testes de API REST e Validação de Contrato</h1>
+<p class="lead">Grupo 3 · Casa Inteligente</p>
+</div>
+<p class="pill-mono">GET /produtos → 200 OK</p>
+<div class="cover-foot">
+<p class="members">Isabela Oliveira Scuciatto · Henrique Delalibera de Souza Custódio · Lucas Ribeiro Valdevino · Rebeca Damasio Silva · Sofia Lopes Eugenio · Thiago Pinheiro</p>
+<p class="meta">ETEC Pedro Ferreira Alves · 3º Desenvolvimento de Sistemas · AMS</p>
+</div>
+<aside>Fala: Isabela (cerca de 20 s). Cumprimentar a turma, dizer o nome do grupo e o tema: hoje vamos mostrar como testar uma API REST de forma automática, sem abrir nenhuma tela. Apresentar rapidamente os integrantes.</aside>
+</section>
+<section id="api">
+<div class="head">
+<p class="eyebrow">Fundamentação</p>
+<h2>O que é uma API REST?</h2>
+<p class="lead">É a ponte entre o aplicativo e o servidor. O app faz um pedido pela internet e a API responde com os dados em JSON.</p>
+</div>
+<div class="flow">
+<div class="node">
+<h3>Cliente</h3>
+<p class="node-text">O app da casa inteligente no celular</p>
+</div>
+<div class="link">
+<p class="link-go">requisição: GET /produtos</p>
+<x-connector class="wire-go" head="end"></x-connector>
+<x-connector class="wire-back" head="end" from="tr"></x-connector>
+<p class="link-back">resposta: 200 OK + JSON</p>
+</div>
+<div class="node">
+<h3>API REST</h3>
+<p class="node-text">O servidor que guarda e entrega os dados</p>
+</div>
+</div>
+<div class="row4">
+<div class="method"><p class="method-name">GET</p><p class="method-text">buscar dados</p></div>
+<div class="method"><p class="method-name">POST</p><p class="method-text">criar um item</p></div>
+<div class="method"><p class="method-name">PUT</p><p class="method-text">atualizar um item</p></div>
+<div class="method"><p class="method-name">DELETE</p><p class="method-text">apagar um item</p></div>
+</div>
+<aside>Fala: Isabela (cerca de 40 s). Comparar a API com um garçom: o cliente (app) faz o pedido, o garçom (API) leva até a cozinha (servidor) e traz a resposta. Cada pedido usa um método: GET para buscar, POST para criar, PUT para atualizar e DELETE para apagar. A resposta volta em JSON, que é texto organizado em chaves e valores.</aside>
+</section>
+<section id="piramide">
+<div class="head">
+<p class="eyebrow">Fundamentação</p>
+<h2>Onde o teste de API fica na pirâmide</h2>
+</div>
+<div class="cols">
+<div class="pyr">
+<div class="lvl lvl-top"><p class="lvl-name">E2E</p><p class="lvl-note">abre o navegador, mais lento</p></div>
+<div class="lvl lvl-mid"><p class="lvl-name">API / Integração</p><p class="lvl-note-mid">o nosso tema</p></div>
+<div class="lvl lvl-base"><p class="lvl-name">Unitários</p><p class="lvl-note">testam uma função sozinha, muito rápidos</p></div>
+</div>
+<div class="side">
+<h3>Por que o mercado usa</h3>
+<ul>
+<li>É mais rápido que o E2E: não precisa de tela nem navegador.</li>
+<li>É mais realista que o unitário: testa o sistema respondendo de verdade.</li>
+<li>Avisa quando uma mudança quebra o app ou outro sistema que usa a API.</li>
+<li>Roda sozinho a cada push, na pipeline de CI.</li>
+</ul>
+</div>
+</div>
+<aside>Fala: Henrique (cerca de 50 s). Explicar a pirâmide: na base ficam muitos testes unitários, rápidos e baratos; no topo, poucos testes E2E, que abrem o navegador e são lentos. O teste de API fica no meio: confere se as partes do sistema conversam direito, sem depender da tela. Por isso empresas usam muito: é rápido, pega erros de integração e roda automático a cada push.</aside>
+</section>
+<section id="status">
+<div class="head">
+<p class="eyebrow">Fundamentação</p>
+<h2>Códigos de status HTTP</h2>
+<p class="lead">Toda resposta da API traz um número. É a primeira coisa que o teste confere.</p>
+</div>
+<div class="row3">
+<div class="status status-ok">
+<p class="big-num num-ok">2xx</p>
+<h3>Sucesso</h3>
+<p class="status-line">200 OK</p>
+<p class="status-line">201 Created</p>
+<p class="status-line">204 No Content</p>
+</div>
+<div class="status status-warn">
+<p class="big-num num-warn">4xx</p>
+<h3>Erro de quem pediu</h3>
+<p class="status-line">400 Bad Request</p>
+<p class="status-line">404 Not Found</p>
+<p class="status-line">401 Unauthorized</p>
+</div>
+<div class="status status-err">
+<p class="big-num num-err">5xx</p>
+<h3>Erro do servidor</h3>
+<p class="status-line">500 Internal Server Error</p>
+<p class="status-line">503 Service Unavailable</p>
+</div>
+</div>
+<aside>Fala: Henrique (cerca de 40 s). 2xx: deu certo. 200 é OK, 201 é “criado”, 204 é “apagado, sem conteúdo para devolver”. 4xx: o erro é de quem pediu, por exemplo mandou dados errados (400) ou pediu algo que não existe (404). 5xx: o erro é do servidor, ele quebrou. Um bom teste confere o caminho feliz e também os erros.</aside>
+</section>
+<section id="teste">
+<div class="head">
+<p class="eyebrow">Como testar</p>
+<h2>Como é um teste de API</h2>
+</div>
+<div class="split">
+<p class="code code-sm"><span class="k">test</span>(<span class="s">'cria um produto'</span>, <span class="k">async</span> () =&gt; {<br>&#160;&#160;<span class="k">const</span> res = <span class="k">await</span> request(app)<br>&#160;&#160;&#160;&#160;.post(<span class="s">'/produtos'</span>)<br>&#160;&#160;&#160;&#160;.send({ nome: <span class="s">'Lâmpada'</span>, preco: 49.9 });<br><br>&#160;&#160;<span class="c">// 1. status</span><br>&#160;&#160;expect(res.status).toBe(201);<br>&#160;&#160;<span class="c">// 2. header</span><br>&#160;&#160;expect(res.type).toMatch(/json/);<br>&#160;&#160;<span class="c">// 3. corpo</span><br>&#160;&#160;expect(res.body.nome).toBe(<span class="s">'Lâmpada'</span>);<br>});</p>
+<div class="checks">
+<div class="check"><h3>1. Status</h3><p class="check-text">Criou? Então tem que voltar 201.</p></div>
+<div class="check"><h3>2. Header</h3><p class="check-text">A resposta veio em JSON?</p></div>
+<div class="check"><h3>3. Corpo</h3><p class="check-text">Os dados que voltaram são os que mandamos?</p></div>
+</div>
+</div>
+<aside>Fala: Lucas (cerca de 50 s). Mostrar a estrutura: o teste faz uma requisição POST para criar um produto e depois usa expect para conferir três coisas. Primeiro o status (201, criado). Depois o header (a resposta é JSON). Por último o corpo (o nome que voltou é o mesmo que mandamos). Se qualquer uma falhar, o teste fica vermelho.</aside>
+</section>
+<section id="contrato" style="gap:40px">
+<div class="head">
+<p class="eyebrow">Como testar</p>
+<h2>Contrato: o molde da resposta</h2>
+<p class="lead">O JSON Schema diz quais campos a resposta deve ter e de que tipo.</p>
+</div>
+<div class="pair">
+<div class="stack">
+<p class="code-label">Resposta da API</p>
+<p class="code code-sm" style="line-height:1.4">{<br>&#160;&#160;<span class="s">"id"</span>: 1,<br>&#160;&#160;<span class="s">"nome"</span>: <span class="s">"Lâmpada"</span>,<br>&#160;&#160;<span class="s">"preco"</span>: 49.9<br>}</p>
+</div>
+<div class="stack">
+<p class="code-label">Schema (o contrato)</p>
+<p class="code code-sm" style="line-height:1.4">{<br>&#160;&#160;type: <span class="s">'object'</span>,<br>&#160;&#160;required: [<span class="s">'id'</span>, <span class="s">'nome'</span>, <span class="s">'preco'</span>],<br>&#160;&#160;properties: {<br>&#160;&#160;&#160;&#160;id:&#160;&#160;&#160;&#160;{ type: <span class="k">'integer'</span> },<br>&#160;&#160;&#160;&#160;nome:&#160;&#160;{ type: <span class="k">'string'</span> },<br>&#160;&#160;&#160;&#160;preco: { type: <span class="k">'number'</span> }<br>&#160;&#160;}<br>}</p>
+</div>
+</div>
+<p class="warn-note">Se alguém mudar <span class="warn-em">preco</span> para texto, como “49,90”, o teste de contrato falha na hora.</p>
+<aside>Fala: Lucas (cerca de 40 s). O contrato é um acordo entre quem faz a API e quem usa. O schema da direita diz: a resposta precisa ser um objeto com id inteiro, nome texto e preço número. A biblioteca Ajv compara a resposta real com o schema. Se um dev mudar o formato sem avisar, o teste quebra antes de o app quebrar.</aside>
+</section>
+<section id="ferramentas">
+<div class="head">
+<p class="eyebrow">Como testar</p>
+<h2>Ferramentas mais usadas</h2>
+</div>
+<table class="tbl">
+<tr><th style="width:34%">Ferramenta</th><th style="width:30%">Linguagem</th><th>Como roda no terminal</th></tr>
+<tr><td>Postman + Newman</td><td>coleção em JSON</td><td>newman run colecao.json</td></tr>
+<tr><td>Jest + Supertest</td><td>JavaScript (Node.js)</td><td>npm test</td></tr>
+<tr><td>RestAssured</td><td>Java</td><td>mvn test</td></tr>
+</table>
+<p class="choice">Nossa escolha: Jest + Supertest, com Ajv para o JSON Schema</p>
+<aside>Fala: Rebeca (cerca de 30 s). As três fazem a mesma coisa: mandam requisições e conferem as respostas. O Postman é visual e o Newman roda as coleções dele no terminal. O RestAssured é para Java. Escolhemos Jest com Supertest porque é JavaScript, roda com um comando só (npm test) e mostra o resultado claro no terminal.</aside>
+</section>
+<section id="demo">
+<div class="head">
+<p class="eyebrow">Demonstração ao vivo</p>
+<h2>CRUD de produtos: o que vamos testar</h2>
+</div>
+<table class="tbl">
+<tr><th style="width:32%">Rota</th><th style="width:40%">Cenário</th><th>Esperado</th></tr>
+<tr><td>POST /produtos</td><td>dados válidos</td><td>201 Created</td></tr>
+<tr><td>POST /produtos</td><td>sem o nome</td><td>400 Bad Request</td></tr>
+<tr><td>GET /produtos</td><td>listar todos</td><td>200 + contrato válido</td></tr>
+<tr><td>GET /produtos/99</td><td>id que não existe</td><td>404 Not Found</td></tr>
+<tr><td>PUT /produtos/1</td><td>mudar o preço</td><td>200 OK</td></tr>
+<tr><td>DELETE /produtos/1</td><td>apagar o produto</td><td>204 No Content</td></tr>
+</table>
+<aside>Fala: Rebeca e Sofia (cerca de 3 min). Rebeca apresenta a tabela: cada linha é um teste, com caminho feliz e caminho de erro. Depois Sofia abre o VS Code e mostra o arquivo de testes. Dica para a demo: deixar o terminal já aberto na pasta do projeto, com a fonte grande, e o npm install feito antes da aula.</aside>
+</section>
+<section id="terminal" class="dark">
+<div class="head">
+<p class="eyebrow">Demonstração ao vivo</p>
+<h2>Um comando roda tudo</h2>
+<p class="lead">É o mesmo comando que a pipeline de CI executa sozinha a cada push.</p>
+</div>
+<p class="code code-sm" style="line-height:1.4"><span class="c">$</span> npm test<br><br><span class="k">PASS</span> tests/produtos.test.js<br>&#160;&#160;CRUD de produtos<br>&#160;&#160;&#160;&#160;<span class="k">✓</span> cria um produto válido<br>&#160;&#160;&#160;&#160;<span class="k">✓</span> recusa produto sem nome<br>&#160;&#160;&#160;&#160;<span class="k">✓</span> lista produtos no formato do contrato<br>&#160;&#160;&#160;&#160;<span class="k">✓</span> retorna 404 para id inexistente<br>&#160;&#160;&#160;&#160;<span class="k">✓</span> atualiza o preço<br>&#160;&#160;&#160;&#160;<span class="k">✓</span> apaga o produto<br><br>Tests: <span class="k">6 passed</span>, 6 total</p>
+<aside>Fala: Sofia (cerca de 1 min). Rodar npm test ao vivo. Mostrar que todos passam. Depois, para impressionar: mudar na API o preço para texto, rodar de novo e mostrar o teste de contrato ficando vermelho. Desfazer a mudança e rodar mais uma vez para voltar ao verde.</aside>
+</section>
+<section id="quiz" class="accent center">
+<p class="eyebrow">Interação com a turma</p>
+<h1 class="huge">Hora do quiz!</h1>
+<p class="lead">Seis perguntas rápidas, direto no terminal. Respondam em voz alta: A, B ou C.</p>
+<p class="pill-mono" style="background:#0F1E26">$ node quiz.js</p>
+<aside>Fala: Thiago (cerca de 2 min). Abrir o terminal na pasta grupo3-quiz e rodar node quiz.js. Ler cada pergunta, deixar a turma responder e digitar a letra que a maioria escolheu (A, B ou C) e Enter. O terminal mostra se acertou, explica a resposta e no final mostra quantas a turma acertou.</aside>
+</section>
+<section id="fim" class="dark spread">
+<p class="eyebrow">Grupo 3 · Casa Inteligente</p>
+<div class="head">
+<h1 class="huge">Perguntas?</h1>
+<p class="lead">Obrigado pela atenção.</p>
+</div>
+<div class="cover-foot">
+<p class="pill-mono">github.com/[usuario]/[repositorio]</p>
+<p class="members">Isabela · Henrique · Lucas · Rebeca · Sofia · Thiago</p>
+</div>
+<aside>Fala: Thiago (cerca de 1 min, junto com o professor). Agradecer, mostrar o link do repositório no GitHub e abrir para perguntas. Combinar antes quem responde cada tipo de pergunta: teoria (Isabela e Henrique), código e testes (Lucas, Rebeca e Sofia).</aside>
+</section>
+</div>
+<div id="notes"></div>
+<div id="hud"></div>
+<script>
+const stage = document.getElementById('stage');
+const slides = Array.from(stage.children);
+const hud = document.getElementById('hud');
+const notes = document.getElementById('notes');
+let i = Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.slice(1), 10) || 1) - 1));
+
+function fit() {
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  stage.style.transform = 'translate(-50%, -50%) scale(' + s + ')';
+}
+function show(n) {
+  i = Math.max(0, Math.min(slides.length - 1, n));
+  slides.forEach((el, k) => el.classList.toggle('active', k === i));
+  hud.textContent = (i + 1) + ' / ' + slides.length + '   ·   ← → navegar · N notas · F tela cheia';
+  const aside = slides[i].querySelector('aside');
+  notes.textContent = aside ? aside.textContent : '';
+  history.replaceState(null, '', '#' + (i + 1));
+}
+addEventListener('resize', fit);
+addEventListener('keydown', (e) => {
+  const k = e.key;
+  if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); show(i + 1); }
+  else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); show(i - 1); }
+  else if (k === 'Home') show(0);
+  else if (k === 'End') show(slides.length - 1);
+  else if (k === 'n' || k === 'N') notes.classList.toggle('show');
+  else if (k === 'f' || k === 'F') {
+    if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen();
+  }
+});
+stage.addEventListener('click', (e) => { show(e.clientX < innerWidth / 3 ? i - 1 : i + 1); });
+fit();
+show(i);
+</script>
+</body>
+</html>

@@ -3,7 +3,20 @@
 Quiz interativo no terminal para a aula invertida de **Testes de API REST e Validação de Contrato**.
 São 6 perguntas fáceis de múltipla escolha: a turma responde em voz alta e quem está no computador digita a letra.
 
-## Requisitos
+## Apresentação
+
+O arquivo `apresentacao.html` tem os 11 slides. É só dar dois cliques nele para abrir no navegador.
+
+| Tecla | Ação |
+|---|---|
+| → ou Espaço | próximo slide |
+| ← | slide anterior |
+| F | tela cheia |
+| N | mostra ou esconde as anotações de quem fala |
+
+Também dá para clicar no slide: lado direito avança, lado esquerdo volta.
+
+## Requisitos do quiz
 
 - [Node.js](https://nodejs.org) instalado (qualquer versão recente)
 
