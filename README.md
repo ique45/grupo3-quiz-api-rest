@@ -5,7 +5,7 @@ São 6 perguntas fáceis de múltipla escolha: a turma responde em voz alta e qu
 
 ## Apresentação
 
-O arquivo **`apresentacao.pdf`** tem os 11 slides, um por página. Abra no navegador ou em qualquer leitor de PDF e use o modo tela cheia.
+O arquivo **`apresentacao.pdf`** tem os 10 slides, um por página. Abra no navegador ou em qualquer leitor de PDF e use o modo tela cheia.
 
 Também tem a versão `apresentacao.html`, que abre no navegador com dois cliques:
 

@@ -134,6 +134,9 @@ html, body { margin: 0; height: 100%; background: #0B151B; overflow: hidden; }
 #stage > section { position: absolute; inset: 0; width: 1920px; height: 1080px; }
 #stage > section:not(.active) { display: none !important; }
 section > aside { display: none; }
+.tbl { border-collapse: collapse; }
+.tbl th, .tbl td { text-align: left; padding: 18px 24px; border-bottom: 2px solid #C9D6D2; }
+.tbl th { font-weight: 600; border-bottom: 3px solid #0F1E26; }
 x-connector { display: block; position: relative; height: 0; border-top-style: solid; border-top-color: currentColor; }
 x-connector::after { content: ""; position: absolute; right: -2px; top: -13px; border-left: 22px solid currentColor; border-top: 11px solid transparent; border-bottom: 11px solid transparent; }
 x-connector[from="tr"]::after { right: auto; left: -2px; border-left: none; border-right: 22px solid currentColor; }
@@ -147,7 +150,7 @@ x-connector[from="tr"]::after { right: auto; left: -2px; border-left: none; bord
 <section id="cover" class="dark spread">
 <div class="head">
 <p class="eyebrow">Qualidade e Teste de Software · Aula invertida</p>
-<h1 class="title-xl">Testes de API REST e Validação de Contrato</h1>
+<h1 class="title-xl">Testando uma API REST</h1>
 <p class="lead">Grupo 3 · Casa Inteligente</p>
 </div>
 <p class="pill-mono">GET /produtos → 200 OK</p>
@@ -155,163 +158,141 @@ x-connector[from="tr"]::after { right: auto; left: -2px; border-left: none; bord
 <p class="members">Isabela Oliveira Scuciatto · Henrique Delalibera de Souza Custódio · Lucas Ribeiro Valdevino · Rebeca Damasio Silva · Sofia Lopes Eugenio · Thiago Pinheiro</p>
 <p class="meta">ETEC Pedro Ferreira Alves · 3º Desenvolvimento de Sistemas · AMS</p>
 </div>
-<aside>Fala: Isabela (cerca de 20 s). Cumprimentar a turma, dizer o nome do grupo e o tema: hoje vamos mostrar como testar uma API REST de forma automática, sem abrir nenhuma tela. Apresentar rapidamente os integrantes.</aside>
+<aside>Fala: Isabela (20 s). “Oi, pessoal! Nós somos o Grupo 3 e hoje vamos mostrar como testar uma API de um jeito automático, sem precisar abrir nenhuma tela.” Falar o nome de cada um rapidinho.</aside>
 </section>
 <section id="api">
 <div class="head">
-<p class="eyebrow">Fundamentação</p>
-<h2>O que é uma API REST?</h2>
-<p class="lead">É a ponte entre o aplicativo e o servidor. O app faz um pedido pela internet e a API responde com os dados em JSON.</p>
+<p class="eyebrow">O básico</p>
+<h2>O que é uma API?</h2>
+<p class="lead">Pense num garçom: você faz o pedido, ele leva até a cozinha e traz o prato. A API é esse garçom entre o app e o servidor.</p>
 </div>
 <div class="flow">
 <div class="node">
-<h3>Cliente</h3>
-<p class="node-text">O app da casa inteligente no celular</p>
+<h3>Você (o app)</h3>
+<p class="node-text">faz o pedido</p>
 </div>
 <div class="link">
-<p class="link-go">requisição: GET /produtos</p>
+<p class="link-go">pedido</p>
 <x-connector class="wire-go" head="end"></x-connector>
 <x-connector class="wire-back" head="end" from="tr"></x-connector>
-<p class="link-back">resposta: 200 OK + JSON</p>
+<p class="link-back">resposta</p>
 </div>
 <div class="node">
-<h3>API REST</h3>
-<p class="node-text">O servidor que guarda e entrega os dados</p>
+<h3>API (o garçom)</h3>
+<p class="node-text">leva o pedido e traz a resposta</p>
 </div>
 </div>
 <div class="row4">
-<div class="method"><p class="method-name">GET</p><p class="method-text">buscar dados</p></div>
-<div class="method"><p class="method-name">POST</p><p class="method-text">criar um item</p></div>
-<div class="method"><p class="method-name">PUT</p><p class="method-text">atualizar um item</p></div>
-<div class="method"><p class="method-name">DELETE</p><p class="method-text">apagar um item</p></div>
+<div class="method"><p class="method-name">GET</p><p class="method-text">pegar</p></div>
+<div class="method"><p class="method-name">POST</p><p class="method-text">criar</p></div>
+<div class="method"><p class="method-name">PUT</p><p class="method-text">mudar</p></div>
+<div class="method"><p class="method-name">DELETE</p><p class="method-text">apagar</p></div>
 </div>
-<aside>Fala: Isabela (cerca de 40 s). Comparar a API com um garçom: o cliente (app) faz o pedido, o garçom (API) leva até a cozinha (servidor) e traz a resposta. Cada pedido usa um método: GET para buscar, POST para criar, PUT para atualizar e DELETE para apagar. A resposta volta em JSON, que é texto organizado em chaves e valores.</aside>
+<aside>Fala: Isabela (40 s). “API é tipo um garçom. O app pede uma coisa, a API leva o pedido pro servidor e traz a resposta de volta.” Mostrar os 4 tipos de pedido: GET para pegar, POST para criar, PUT para mudar e DELETE para apagar.</aside>
 </section>
-<section id="piramide">
+<section id="testar">
 <div class="head">
-<p class="eyebrow">Fundamentação</p>
-<h2>Onde o teste de API fica na pirâmide</h2>
+<p class="eyebrow">O básico</p>
+<h2>E o que é testar uma API?</h2>
+<p class="lead">É um programa que faz os pedidos sozinho e confere se as respostas vieram certas. Não precisa abrir nenhuma tela.</p>
 </div>
 <div class="cols">
 <div class="pyr">
-<div class="lvl lvl-top"><p class="lvl-name">E2E</p><p class="lvl-note">abre o navegador, mais lento</p></div>
-<div class="lvl lvl-mid"><p class="lvl-name">API / Integração</p><p class="lvl-note-mid">o nosso tema</p></div>
-<div class="lvl lvl-base"><p class="lvl-name">Unitários</p><p class="lvl-note">testam uma função sozinha, muito rápidos</p></div>
+<div class="lvl lvl-top"><p class="lvl-name">Tela (E2E)</p><p class="lvl-note">testa o site inteiro</p></div>
+<div class="lvl lvl-mid"><p class="lvl-name">API</p><p class="lvl-note-mid">o nosso tema</p></div>
+<div class="lvl lvl-base"><p class="lvl-name">Unitário</p><p class="lvl-note">testa uma função só</p></div>
 </div>
 <div class="side">
-<h3>Por que o mercado usa</h3>
+<h3>Por que vale a pena</h3>
 <ul>
-<li>É mais rápido que o E2E: não precisa de tela nem navegador.</li>
-<li>É mais realista que o unitário: testa o sistema respondendo de verdade.</li>
-<li>Avisa quando uma mudança quebra o app ou outro sistema que usa a API.</li>
-<li>Roda sozinho a cada push, na pipeline de CI.</li>
+<li>É rápido.</li>
+<li>Acha o erro antes do usuário.</li>
+<li>Roda sozinho toda vez que alguém muda o código.</li>
 </ul>
 </div>
 </div>
-<aside>Fala: Henrique (cerca de 50 s). Explicar a pirâmide: na base ficam muitos testes unitários, rápidos e baratos; no topo, poucos testes E2E, que abrem o navegador e são lentos. O teste de API fica no meio: confere se as partes do sistema conversam direito, sem depender da tela. Por isso empresas usam muito: é rápido, pega erros de integração e roda automático a cada push.</aside>
+<aside>Fala: Henrique (40 s). “Testar a API é deixar um programa fazendo os pedidos e conferindo as respostas pra gente.” Mostrar a pirâmide: embaixo ficam os testes pequenos (de uma função só), em cima os testes de tela, que são mais lentos. O teste de API fica no meio. As empresas usam porque é rápido e pega erro cedo.</aside>
 </section>
 <section id="status">
 <div class="head">
-<p class="eyebrow">Fundamentação</p>
-<h2>Códigos de status HTTP</h2>
-<p class="lead">Toda resposta da API traz um número. É a primeira coisa que o teste confere.</p>
+<p class="eyebrow">O básico</p>
+<h2>O número da resposta</h2>
+<p class="lead">Toda resposta vem com um número. Ele diz se deu certo ou não.</p>
 </div>
 <div class="row3">
 <div class="status status-ok">
-<p class="big-num num-ok">2xx</p>
-<h3>Sucesso</h3>
-<p class="status-line">200 OK</p>
-<p class="status-line">201 Created</p>
-<p class="status-line">204 No Content</p>
+<p class="big-num num-ok">200</p>
+<h3>Deu certo</h3>
+<p class="status-line">2xx = sucesso</p>
 </div>
 <div class="status status-warn">
-<p class="big-num num-warn">4xx</p>
-<h3>Erro de quem pediu</h3>
-<p class="status-line">400 Bad Request</p>
-<p class="status-line">404 Not Found</p>
-<p class="status-line">401 Unauthorized</p>
+<p class="big-num num-warn">404</p>
+<h3>Não achou</h3>
+<p class="status-line">4xx = erro de quem pediu</p>
 </div>
 <div class="status status-err">
-<p class="big-num num-err">5xx</p>
-<h3>Erro do servidor</h3>
-<p class="status-line">500 Internal Server Error</p>
-<p class="status-line">503 Service Unavailable</p>
+<p class="big-num num-err">500</p>
+<h3>O servidor quebrou</h3>
+<p class="status-line">5xx = erro do servidor</p>
 </div>
 </div>
-<aside>Fala: Henrique (cerca de 40 s). 2xx: deu certo. 200 é OK, 201 é “criado”, 204 é “apagado, sem conteúdo para devolver”. 4xx: o erro é de quem pediu, por exemplo mandou dados errados (400) ou pediu algo que não existe (404). 5xx: o erro é do servidor, ele quebrou. Um bom teste confere o caminho feliz e também os erros.</aside>
+<aside>Fala: Henrique (30 s). “Toda resposta vem com um número. 200 quer dizer que deu certo. 404 quer dizer que não achou o que você pediu. 500 quer dizer que o servidor deu problema.” O teste confere esse número primeiro.</aside>
 </section>
-<section id="teste">
+<section id="confere">
 <div class="head">
-<p class="eyebrow">Como testar</p>
-<h2>Como é um teste de API</h2>
+<p class="eyebrow">Como funciona</p>
+<h2>O que o teste confere</h2>
 </div>
 <div class="split">
-<p class="code code-sm"><span class="k">test</span>(<span class="s">'cria um produto'</span>, <span class="k">async</span> () =&gt; {<br>&#160;&#160;<span class="k">const</span> res = <span class="k">await</span> request(app)<br>&#160;&#160;&#160;&#160;.post(<span class="s">'/produtos'</span>)<br>&#160;&#160;&#160;&#160;.send({ nome: <span class="s">'Lâmpada'</span>, preco: 49.9 });<br><br>&#160;&#160;<span class="c">// 1. status</span><br>&#160;&#160;expect(res.status).toBe(201);<br>&#160;&#160;<span class="c">// 2. header</span><br>&#160;&#160;expect(res.type).toMatch(/json/);<br>&#160;&#160;<span class="c">// 3. corpo</span><br>&#160;&#160;expect(res.body.nome).toBe(<span class="s">'Lâmpada'</span>);<br>});</p>
+<p class="code"><span class="c">// criamos um produto e conferimos:</span><br><br>expect(res.status).toBe(<span class="s">201</span>);<br>expect(res.type).toMatch(<span class="s">/json/</span>);<br>expect(res.body.nome).toBe(<span class="s">'Lâmpada'</span>);<br><br><span class="c">// se uma linha falhar,</span><br><span class="c">// o teste fica vermelho</span></p>
 <div class="checks">
-<div class="check"><h3>1. Status</h3><p class="check-text">Criou? Então tem que voltar 201.</p></div>
-<div class="check"><h3>2. Header</h3><p class="check-text">A resposta veio em JSON?</p></div>
-<div class="check"><h3>3. Corpo</h3><p class="check-text">Os dados que voltaram são os que mandamos?</p></div>
+<div class="check"><h3>1. O número</h3><p class="check-text">Criou? Tem que voltar 201.</p></div>
+<div class="check"><h3>2. O formato</h3><p class="check-text">A resposta veio em JSON?</p></div>
+<div class="check"><h3>3. Os dados</h3><p class="check-text">Voltou o produto que mandamos?</p></div>
 </div>
 </div>
-<aside>Fala: Lucas (cerca de 50 s). Mostrar a estrutura: o teste faz uma requisição POST para criar um produto e depois usa expect para conferir três coisas. Primeiro o status (201, criado). Depois o header (a resposta é JSON). Por último o corpo (o nome que voltou é o mesmo que mandamos). Se qualquer uma falhar, o teste fica vermelho.</aside>
+<aside>Fala: Lucas (40 s). “Cada linha com expect é uma conferência. A primeira vê o número, a segunda vê se veio em JSON e a terceira vê se o nome do produto está certo.” Se qualquer uma der errado, o teste fica vermelho e a gente sabe que tem problema.</aside>
 </section>
-<section id="contrato" style="gap:40px">
+<section id="contrato">
 <div class="head">
-<p class="eyebrow">Como testar</p>
-<h2>Contrato: o molde da resposta</h2>
-<p class="lead">O JSON Schema diz quais campos a resposta deve ter e de que tipo.</p>
-</div>
-<div class="pair">
-<div class="stack">
-<p class="code-label">Resposta da API</p>
-<p class="code code-sm" style="line-height:1.4">{<br>&#160;&#160;<span class="s">"id"</span>: 1,<br>&#160;&#160;<span class="s">"nome"</span>: <span class="s">"Lâmpada"</span>,<br>&#160;&#160;<span class="s">"preco"</span>: 49.9<br>}</p>
-</div>
-<div class="stack">
-<p class="code-label">Schema (o contrato)</p>
-<p class="code code-sm" style="line-height:1.4">{<br>&#160;&#160;type: <span class="s">'object'</span>,<br>&#160;&#160;required: [<span class="s">'id'</span>, <span class="s">'nome'</span>, <span class="s">'preco'</span>],<br>&#160;&#160;properties: {<br>&#160;&#160;&#160;&#160;id:&#160;&#160;&#160;&#160;{ type: <span class="k">'integer'</span> },<br>&#160;&#160;&#160;&#160;nome:&#160;&#160;{ type: <span class="k">'string'</span> },<br>&#160;&#160;&#160;&#160;preco: { type: <span class="k">'number'</span> }<br>&#160;&#160;}<br>}</p>
-</div>
-</div>
-<p class="warn-note">Se alguém mudar <span class="warn-em">preco</span> para texto, como “49,90”, o teste de contrato falha na hora.</p>
-<aside>Fala: Lucas (cerca de 40 s). O contrato é um acordo entre quem faz a API e quem usa. O schema da direita diz: a resposta precisa ser um objeto com id inteiro, nome texto e preço número. A biblioteca Ajv compara a resposta real com o schema. Se um dev mudar o formato sem avisar, o teste quebra antes de o app quebrar.</aside>
-</section>
-<section id="ferramentas">
-<div class="head">
-<p class="eyebrow">Como testar</p>
-<h2>Ferramentas mais usadas</h2>
+<p class="eyebrow">Como funciona</p>
+<h2>Contrato: o combinado</h2>
+<p class="lead">É uma regra que diz como a resposta tem que ser. Igual a um formulário com campos obrigatórios.</p>
 </div>
 <table class="tbl">
-<tr><th style="width:34%">Ferramenta</th><th style="width:30%">Linguagem</th><th>Como roda no terminal</th></tr>
-<tr><td>Postman + Newman</td><td>coleção em JSON</td><td>newman run colecao.json</td></tr>
-<tr><td>Jest + Supertest</td><td>JavaScript (Node.js)</td><td>npm test</td></tr>
-<tr><td>RestAssured</td><td>Java</td><td>mvn test</td></tr>
+<tr><th style="width:28%">Campo</th><th style="width:36%">Tem que ser</th><th>Exemplo</th></tr>
+<tr><td>id</td><td>número</td><td>1</td></tr>
+<tr><td>nome</td><td>texto</td><td>Lâmpada</td></tr>
+<tr><td>preco</td><td>número</td><td>49.9</td></tr>
 </table>
-<p class="choice">Nossa escolha: Jest + Supertest, com Ajv para o JSON Schema</p>
-<aside>Fala: Rebeca (cerca de 30 s). As três fazem a mesma coisa: mandam requisições e conferem as respostas. O Postman é visual e o Newman roda as coleções dele no terminal. O RestAssured é para Java. Escolhemos Jest com Supertest porque é JavaScript, roda com um comando só (npm test) e mostra o resultado claro no terminal.</aside>
+<p class="warn-note">Se o preço vier como texto, tipo <span class="warn-em">“49,90”</span>, o teste avisa na hora.</p>
+<aside>Fala: Lucas (30 s). “O contrato é o combinado entre quem faz a API e quem usa. Aqui, o preço tem que ser número. Se alguém mudar pra texto sem avisar, o teste quebra antes do app quebrar.” Esse molde se chama JSON Schema, e quem faz a conferência é uma biblioteca chamada Ajv.</aside>
 </section>
 <section id="demo">
 <div class="head">
-<p class="eyebrow">Demonstração ao vivo</p>
-<h2>CRUD de produtos: o que vamos testar</h2>
+<p class="eyebrow">Demonstração</p>
+<h2>Nossos testes</h2>
+<p class="lead">Testamos um cadastro de produtos usando Jest + Supertest (JavaScript).</p>
 </div>
 <table class="tbl">
-<tr><th style="width:32%">Rota</th><th style="width:40%">Cenário</th><th>Esperado</th></tr>
-<tr><td>POST /produtos</td><td>dados válidos</td><td>201 Created</td></tr>
-<tr><td>POST /produtos</td><td>sem o nome</td><td>400 Bad Request</td></tr>
-<tr><td>GET /produtos</td><td>listar todos</td><td>200 + contrato válido</td></tr>
-<tr><td>GET /produtos/99</td><td>id que não existe</td><td>404 Not Found</td></tr>
-<tr><td>PUT /produtos/1</td><td>mudar o preço</td><td>200 OK</td></tr>
-<tr><td>DELETE /produtos/1</td><td>apagar o produto</td><td>204 No Content</td></tr>
+<tr><th style="width:55%">O que fazemos</th><th>O que tem que voltar</th></tr>
+<tr><td>Criar um produto</td><td>201 (criado)</td></tr>
+<tr><td>Criar um produto sem nome</td><td>400 (pedido errado)</td></tr>
+<tr><td>Ver todos os produtos</td><td>200 (ok)</td></tr>
+<tr><td>Buscar um produto que não existe</td><td>404 (não achou)</td></tr>
+<tr><td>Mudar o preço</td><td>200 (ok)</td></tr>
+<tr><td>Apagar um produto</td><td>204 (apagado)</td></tr>
 </table>
-<aside>Fala: Rebeca e Sofia (cerca de 3 min). Rebeca apresenta a tabela: cada linha é um teste, com caminho feliz e caminho de erro. Depois Sofia abre o VS Code e mostra o arquivo de testes. Dica para a demo: deixar o terminal já aberto na pasta do projeto, com a fonte grande, e o npm install feito antes da aula.</aside>
+<aside>Fala: Rebeca (1 min). “Cada linha é um teste. A gente testa quando dá certo e também quando dá errado, tipo criar um produto sem nome.” Explicar que usamos Jest e Supertest, que são ferramentas de JavaScript. Depois passar para a Sofia mostrar rodando.</aside>
 </section>
 <section id="terminal" class="dark">
 <div class="head">
-<p class="eyebrow">Demonstração ao vivo</p>
-<h2>Um comando roda tudo</h2>
-<p class="lead">É o mesmo comando que a pipeline de CI executa sozinha a cada push.</p>
+<p class="eyebrow">Demonstração</p>
+<h2>Um comando testa tudo</h2>
+<p class="lead">Digitamos npm test e o resultado aparece na hora. Tudo verde quer dizer que passou.</p>
 </div>
-<p class="code code-sm" style="line-height:1.4"><span class="c">$</span> npm test<br><br><span class="k">PASS</span> tests/produtos.test.js<br>&#160;&#160;CRUD de produtos<br>&#160;&#160;&#160;&#160;<span class="k">✓</span> cria um produto válido<br>&#160;&#160;&#160;&#160;<span class="k">✓</span> recusa produto sem nome<br>&#160;&#160;&#160;&#160;<span class="k">✓</span> lista produtos no formato do contrato<br>&#160;&#160;&#160;&#160;<span class="k">✓</span> retorna 404 para id inexistente<br>&#160;&#160;&#160;&#160;<span class="k">✓</span> atualiza o preço<br>&#160;&#160;&#160;&#160;<span class="k">✓</span> apaga o produto<br><br>Tests: <span class="k">6 passed</span>, 6 total</p>
-<aside>Fala: Sofia (cerca de 1 min). Rodar npm test ao vivo. Mostrar que todos passam. Depois, para impressionar: mudar na API o preço para texto, rodar de novo e mostrar o teste de contrato ficando vermelho. Desfazer a mudança e rodar mais uma vez para voltar ao verde.</aside>
+<p class="code code-sm" style="line-height:1.4"><span class="c">$</span> npm test<br><br><span class="k">PASS</span> tests/produtos.test.js<br>&#160;&#160;Cadastro de produtos<br>&#160;&#160;&#160;&#160;<span class="k">✓</span> cria um produto<br>&#160;&#160;&#160;&#160;<span class="k">✓</span> recusa produto sem nome<br>&#160;&#160;&#160;&#160;<span class="k">✓</span> lista os produtos<br>&#160;&#160;&#160;&#160;<span class="k">✓</span> dá 404 quando não acha<br>&#160;&#160;&#160;&#160;<span class="k">✓</span> muda o preço<br>&#160;&#160;&#160;&#160;<span class="k">✓</span> apaga o produto<br><br>Tests: <span class="k">6 passed</span>, 6 total</p>
+<aside>Fala: Sofia (1 min). Rodar npm test ao vivo. “Olha, todos passaram!” Se der tempo: mudar o preço para texto, rodar de novo e mostrar o teste ficando vermelho. Depois desfazer e rodar de novo para voltar ao verde.</aside>
 </section>
 <section id="quiz" class="accent center">
 <p class="eyebrow">Interação com a turma</p>
@@ -324,13 +305,13 @@ x-connector[from="tr"]::after { right: auto; left: -2px; border-left: none; bord
 <p class="eyebrow">Grupo 3 · Casa Inteligente</p>
 <div class="head">
 <h1 class="huge">Perguntas?</h1>
-<p class="lead">Obrigado pela atenção.</p>
+<p class="lead">Obrigado pela atenção!</p>
 </div>
 <div class="cover-foot">
-<p class="pill-mono">github.com/[usuario]/[repositorio]</p>
+<p class="pill-mono">github.com/ique45/grupo3-quiz-api-rest</p>
 <p class="members">Isabela · Henrique · Lucas · Rebeca · Sofia · Thiago</p>
 </div>
-<aside>Fala: Thiago (cerca de 1 min, junto com o professor). Agradecer, mostrar o link do repositório no GitHub e abrir para perguntas. Combinar antes quem responde cada tipo de pergunta: teoria (Isabela e Henrique), código e testes (Lucas, Rebeca e Sofia).</aside>
+<aside>Fala: Thiago (1 min). “Obrigado, pessoal! Alguma pergunta?” Combinar antes quem responde: perguntas de teoria com Isabela e Henrique, perguntas de código com Lucas, Rebeca e Sofia.</aside>
 </section>
 </div>
 <div id="notes"></div>
